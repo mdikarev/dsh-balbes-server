@@ -418,7 +418,16 @@ injection принят.
 
 Поиск в интернете идёт через провайдера DeepSeek и использует **тот же**
 `DEEPSEEK_API_KEY`, что и чат (тот же ключ, что в разделе «Модели»): отдельный
-ключ для поиска не нужен, поиск ничего не записывает и не меняет настройки.
+ключ для поиска не нужен, настройки поиск не меняет.
+
+С движка 0.2.2-rc.4 базовая композиция не фиксирует поискового провайдера:
+на роуте `deepseek-official` (и `deepseek-account`) `web_search` идёт legacy
+Messages search — вспомогательным запросом к `https://api.deepseek.com/anthropic/v1`
+(без отдельной платы за поиск, оплачивается токенами модели) — и добавляет в лог
+сессии событие `web/deepseek-search-llm-request`; на остальных роутах работает
+DeepSeek Search API. Вернуть Search API на всех моделях можно строкой `web` в
+патче профиля (`searchProvider: deepseek-search-api`); в админке balbes такого
+переключателя нет.
 Если ключ доступен чату, но не виден поисковому провайдеру, вызов `web_search`
 завершится ошибкой инструмента (код `WEB_PROVIDER_CREDENTIAL_MISSING`, в тексте —
 «no API key»), и задача при этом не сломается: остальные инструменты работают, а
@@ -520,7 +529,7 @@ curl -sS -X POST http://127.0.0.1:8080/api/workspaces/delete \
 
 Модели: список подключений и дефолтная модель — `POST /api/models/list`
 (bearer). Полный smoke — REAL-тест пакета `dsh-balbes-models`; на свежем доме
-движок 0.2.2-rc.3 дефолтит на `deepseek-flash`, и с настроенным ключом DeepSeek
+движок 0.2.2-rc.5 дефолтит на `deepseek-flash`, и с настроенным ключом DeepSeek
 ожидается подключение `deepseek-official`:
 
 ```bash
@@ -528,7 +537,7 @@ curl -sS -X POST http://127.0.0.1:8080/api/workspaces/delete \
 curl -sS -X POST http://127.0.0.1:8080/api/models/list \
   -H "authorization: Bearer $TOKEN" -H 'content-type: application/json' -d '{}'
 # ожидается: "default":{"provider":"deepseek-official","model":"deepseek-flash"}
-#             (дефолт свежего профиля движка 0.2.2-rc.3) и подключение
+#             (дефолт свежего профиля движка 0.2.2-rc.5) и подключение
 #             deepseek-official с 2 моделями каталога движка 0.2.2:
 #             deepseek-flash, deepseek-v4-pro; дефолт входит в каталог своего
 #             соединения, поэтому models.default его принимает
