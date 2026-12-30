@@ -28,7 +28,7 @@ import { createLiveAnswer, type AssistantFrameLike, type LiveAnswer } from "./an
  * notice shape type-checked: `form` and its required `summary` cannot go
  * missing or change silently.
  */
-declare module "@deepseek-ai/dsh-llm" {
+declare module "@deepseek-ai/dsh-llm/types" {
   interface MessageSourceMap {
     "balbes-memory-extraction": {
       readonly kind: "balbes-memory-extraction";

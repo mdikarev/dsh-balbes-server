@@ -20,14 +20,14 @@
     personaPrefix: >-
       You are a coding agent powered by the {{model}} model.
 
-# dsh 0.2.2 removed the tools `mode` config (native | ptc): the tool executor
-# is now its own row (`tool-executor-native` / `tool-executor-ptc`), and the
-# base bundle mounts native with PTC disabled. Keep the deployment knob
-# working: native by default, PTC when DSH_TOOLS_MODE=ptc.
-- id: tool-executor-native
+# dsh 0.2.2 removed the tools `mode` config (native | ptc): the tool registry
+# is now its own row, renamed `tool-registry-native` / `tool-registry-ptc` in
+# dsh 0.2.3-alpha.2, and the base bundle mounts native with PTC disabled. Keep
+# the deployment knob working: native by default, PTC when DSH_TOOLS_MODE=ptc.
+- id: tool-registry-native
   disabled: !!js process.env.DSH_TOOLS_MODE === 'ptc'
 
-- id: tool-executor-ptc
+- id: tool-registry-ptc
   disabled: !!js process.env.DSH_TOOLS_MODE !== 'ptc'
 
 # Global agent home context: the shared, cross-project agent home

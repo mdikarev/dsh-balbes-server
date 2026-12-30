@@ -59,11 +59,15 @@ const CANCEL_HOLD_MS = 3000;
  * no longer mounts a row for it (0.1.2-rc.1 did). `ralph` is absent since
  * 0.1.7-rc.1: its `tool-ralph` base row ships `disabled: true` and only an
  * explicit overlay re-enables it (0.2.1-rc.2 dropped that disabled row
- * altogether, so the tool stays absent). `working_directory` arrived in
- * 0.2.1-rc.2 with the base `tool-working-directory` row: the engine now owns
- * the per-session directory, so the agent can inspect and change it.
+ * altogether, so the tool stays absent). dsh 0.4.0-rc.2: `apply_patch` is on
+ * again (0.2.3-alpha.2 made `tool-fs.applyPatch` default to the `edit` value
+ * and the base row no longer states it), while `workflow` (0.3.0-rc.3 removed
+ * the workflow engine and tools) and `working_directory` (0.2.3-alpha.4 turned
+ * the working-directory tool into the `working-directory-context` prompt row)
+ * are gone.
  */
 const DEPLOYMENT_TOOLS = [
+  "apply_patch",
   "bash",
   "create_goal",
   "edit",
@@ -90,8 +94,6 @@ const DEPLOYMENT_TOOLS = [
   "wait_agent",
   "web_fetch",
   "web_search",
-  "workflow",
-  "working_directory",
   "write"
 ];
 
@@ -103,11 +105,12 @@ interface FiberLike {
 }
 /**
  * The Task 1 probe mechanism: dsh-tools' own registry view for one agent. The
- * agent object IS the scope key, so `schemas(agent)` is exactly the surface the
- * model is offered, and `get(name, agent)` the definition it may execute.
+ * agent object IS the scope key, so `getAll(agent)` is exactly the surface the
+ * model is offered (dsh >= 0.2.3-alpha.2 replaced `schemas()`), and
+ * `get(name, agent)` the definition it may execute.
  */
 interface ToolRuntimeLike {
-  schemas(scope?: unknown): Array<{ name: string }>;
+  getAll(scope?: unknown): Array<{ name: string }>;
   get(name: string, scope?: unknown): { parameters?: unknown } | undefined;
 }
 interface CapturedHandle {
@@ -452,23 +455,32 @@ describe.skipIf(!realEnabled)("REAL agentTask: tool-surface parity + persistent 
   }, 120_000);
 
   /**
-   * The parity acceptance: a Telegram-launched agent is offered exactly the
-   * deployment tool surface, and every one of those tools is reachable through
-   * `tools.get(name, agent)`. Host-independent: it reads dsh-tools' own
+   * The parity acceptance: the deployment registry is the pinned full surface,
+   * and a Telegram-launched agent is offered that surface minus the tools the
+   * engine 0.4.0 now gates per agent. `exit_plan_mode` is offered only while
+   * the Session's plan mode is active, and the `team_task_*` board only while
+   * its root's Team mode is enabled (`defaultEnabled: false`, and the telegram
+   * runner never enters plan or team mode). Every offered tool is reachable
+   * through `tools.get(name, agent)`. Host-independent: it reads dsh-tools' own
    * registry view for the live agent instead of relying on this macOS host's
    * fail-closed bash.
    */
-  it("the tool surface of a telegram-launched agent is the whole deployment surface", async () => {
+  it("the tool surface of a telegram-launched agent is the deployment surface minus gated tools", async () => {
     const handle = captured[0];
     expect(handle, "a handle created through the runner").toBeDefined();
     const agent = handle!.agent;
-    const names = tools!.schemas(agent).map((schema) => schema.name);
-    const deploymentNames = tools!.schemas().map((schema) => schema.name);
+    const names = tools!.getAll(agent).map((schema) => schema.name);
+    const deploymentNames = tools!.getAll().map((schema) => schema.name);
 
     expect([...deploymentNames].sort()).toEqual([...DEPLOYMENT_TOOLS].sort());
-    expect([...names].sort()).toEqual([...DEPLOYMENT_TOOLS].sort());
-    for (const name of DEPLOYMENT_TOOLS) {
+    const gated = ["exit_plan_mode", "team_task_create", "team_task_get", "team_task_list", "team_task_update"];
+    const offered = DEPLOYMENT_TOOLS.filter((name) => !gated.includes(name));
+    expect([...names].sort()).toEqual([...offered].sort());
+    for (const name of offered) {
       expect(tools!.get(name, agent), `tools.get(${name}, agent)`).toBeDefined();
+    }
+    for (const name of gated) {
+      expect(tools!.get(name, agent), `tools.get(${name}, agent) is gated`).toBeUndefined();
     }
   }, 120_000);
 

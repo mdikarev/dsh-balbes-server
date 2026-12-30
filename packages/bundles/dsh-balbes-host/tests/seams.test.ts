@@ -77,7 +77,7 @@ interface DefaultModelService {
 }
 interface ToolRuntimeLike {
   get(name: string, scope?: unknown): { name: string; parameters?: unknown } | undefined;
-  schemas(scope?: unknown): Array<{ name: string }>;
+  getAll(scope?: unknown): Array<{ name: string }>;
 }
 interface FiberLike {
   dispose(): Promise<unknown>;
@@ -375,7 +375,7 @@ describe.skipIf(!realEnabled)("REAL seams probe: session cwd, fs tool containmen
       // interrupt_agent, list_agents, get_goal, create_goal, update_goal,
       // bash, read, write, edit, str_replace_editor, workflow, ralph,
       // subagent, subagent_fork, read_image.
-      const names = tools.schemas(agent).map((schema) => schema.name);
+      const names = tools.getAll(agent).map((schema) => schema.name);
       expect(names).toContain("read");
       expect(names).toContain("write");
       expect(names).toContain("edit");

@@ -64,7 +64,10 @@ while [[ $# -gt 0 ]]; do
     esac
     shift
 done
-NODE_MAJOR_MIN=22
+# dsh 0.4.0's engines.node is ^24.22.3 || >=26.13.1. NodeSource's 24.x line
+# installs the latest 24.x LTS, so the minimum the installer checks is the
+# exact 24.22.3 floor; Node 25 is not supported by dsh at all.
+NODE_MAJOR_MIN=24
 NODESOURCE_SETUP_URL="https://deb.nodesource.com/setup_${NODE_MAJOR_MIN}.x"
 
 # The single source of the pinned @deepseek-ai/dsh version. Resolved next to
@@ -327,29 +330,38 @@ refresh_engine_mirror() {
 
 # --- environment steps (idempotent) ------------------------------------------
 
-# node_ready — node >= 22 AND npm present. npm ships with the NodeSource
+# node_ready — npm present AND a node that satisfies the pinned dsh engine's
+# `^24.22.3 || >=26.13.1` (25.x is not accepted). npm ships with the NodeSource
 # install, while a bare apt nodejs often lacks it — and npm is what installs
-# dsh and pnpm here. dsh itself needs node >= 22 (node:sqlite).
+# dsh and pnpm here.
 node_ready() {
     command -v node >/dev/null 2>&1 || return 1
     command -v npm >/dev/null 2>&1 || return 1
-    local v major
+    local v major minor patch
     v="$(node --version 2>/dev/null || true)"
-    major="${v#v}"
-    major="${major%%.*}"
-    [[ "$major" =~ ^[0-9]+$ ]] || return 1
-    (( major >= NODE_MAJOR_MIN ))
+    v="${v#v}"
+    IFS=. read -r major minor patch <<< "${v%%-*}"
+    [[ "$major" =~ ^[0-9]+$ && "$minor" =~ ^[0-9]+$ ]] || return 1
+    patch="${patch%%[^0-9]*}"
+    patch="${patch:-0}"
+    if (( major == 24 )); then
+        (( minor > 22 || (minor == 22 && patch >= 3) ))
+    elif (( major == 26 )); then
+        (( minor > 13 || (minor == 13 && patch >= 1) ))
+    else
+        (( major >= 27 ))
+    fi
 }
 
-install_node_22() {
-    info "Installing Node.js ${NODE_MAJOR_MIN} LTS via NodeSource (node >= ${NODE_MAJOR_MIN} required by dsh)..."
+install_node_24() {
+    info "Installing Node.js ${NODE_MAJOR_MIN}.x via NodeSource (dsh requires Node.js ^24.22.3 or >=26.13.1)..."
     if ! command -v curl >/dev/null 2>&1; then
         apt_install curl
     fi
     curl -fsSL "$NODESOURCE_SETUP_URL" | run_pipe bash -
     run_priv apt-get install -y nodejs
     hash -r
-    node_ready || die "node >= ${NODE_MAJOR_MIN} still unavailable after the NodeSource install"
+    node_ready || die "Node.js 24.22.3+ (or 26.13.1+) still unavailable after the NodeSource install"
     info "node $(node --version) ready"
 }
 
@@ -357,7 +369,7 @@ ensure_tooling() {
     if node_ready; then
         info "node $(node --version) ready"
     else
-        install_node_22
+        install_node_24
     fi
     if command -v pnpm >/dev/null 2>&1; then
         info "pnpm $(pnpm --version 2>/dev/null || true) ready"

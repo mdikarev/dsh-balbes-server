@@ -1,9 +1,9 @@
 import {
   deriveEventMessage,
-  foldSurface,
   isAppendSurfaceEvent,
   isSurfaceEvent
 } from "@deepseek-ai/dsh-session";
+import { foldSurface } from "@deepseek-ai/dsh-session-store";
 import type { ContentBlock, Message, ToolCallBlock } from "@deepseek-ai/dsh-llm";
 import type { SessionEvent, SessionHeader } from "@deepseek-ai/dsh-session";
 import { extractSessionEventText } from "@deepseek-ai/dsh-session-query";

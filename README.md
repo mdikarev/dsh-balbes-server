@@ -65,7 +65,7 @@ curl -fsSL https://raw.githubusercontent.com/mdikarev/dsh-balbes-server/main/scr
 
 Что делает установщик (идемпотентно, повторный запуск = обновление):
 
-1. Ставит окружение: Node ≥ 22 (NodeSource), pnpm, git, глобальный `@deepseek-ai/dsh`.
+1. Ставит окружение: Node.js 24.22.3+ (или 26.13.1+; NodeSource ставит 24.x LTS), pnpm, git, глобальный `@deepseek-ai/dsh`.
 2. Клонирует/обновляет репозиторий в `~/dsh-balbes-server`.
 3. Собирает workspace: host-бандл, девять плагинов, контракты и SPA.
 4. Синхронизирует профиль `balbes` в `$DSH_HOME/profiles/balbes`, кладёт собранные
@@ -155,7 +155,7 @@ curl -sS -X POST http://127.0.0.1:8080/api/memory/delete \
 | `DSH_HOME` | `~/.dsh` | каталог данных dsh |
 | `BALBES_PORT` | `8080` | порт HTTP-сервера |
 | `BALBES_UI_DIST` | `$DSH_HOME/balbes/ui` | каталог собранной админки |
-| `DSH_TOOLS_MODE` | (не задана) | исполнитель инструментов: `native` (по умолчанию) или `ptc`; с dsh 0.2.2 выбирает строку `tool-executor-native` / `tool-executor-ptc` |
+| `DSH_TOOLS_MODE` | (не задана) | реестр инструментов: `native` (по умолчанию) или `ptc`; с dsh 0.2.3-alpha.2 выбирает строку `tool-registry-native` / `tool-registry-ptc` |
 | `DEEPSEEK_API_KEY` | — | необязательный ключ модели для неинтерактивной установки (пишется в `.credentials.yaml`); иначе — в админке, раздел «Модели» |
 
 > Граница текущего этапа: доступ по `http://IP:8080` (HTTP, без TLS — защита паролем/токеном,

@@ -60,7 +60,7 @@ GitHub-репозиторий — источник проекта: плагин 
   плагинов; профильный слой применяется последним, после патчей бандлов. В
   репозитории профиль живёт без `node_modules`.
 - `@deepseek-ai/dsh-base` — бандл ядра: полный стандартный агентский набор
-  (агентский цикл, тулы bash/fs/web/workflow/subagent/skill, скиллы, сессии,
+  (агентский цикл, тулы bash/fs/web/subagent/skill, скиллы, сессии,
   credentials, политики).
 - `packages/bundles/dsh-balbes-host/` — собственный Cordis-бандл: патч-слой
   (`cordis.patch.yml`: persona, PTC-режим тулов, вставки
@@ -187,7 +187,7 @@ GitHub-репозиторий — источник проекта: плагин 
 - `scripts/link-core.mjs` — линковка зеркала `@deepseek-ai/*` в корневой
   `node_modules` для сборки/typecheck (следует симлинкам; nested и hoisted
   раскладки npm).
-- `.github/workflows/ci.yml` — CI без LLM: Node 22, corepack pnpm, глобальный
+- `.github/workflows/ci.yml` — CI без LLM: Node 24, corepack pnpm, глобальный
   dsh из пина `scripts/engine-version.txt`, `pnpm install` → `link-core` → сборка
   → typecheck → unit-тесты →
   синк профиля + копия host → `--dump-config` → проверка отсутствия
@@ -762,7 +762,7 @@ interface BalbesMemoryService {
   отдельно и потоково (см. «Поток ответа модели в канал»).
   Границы канала: агентская задача получает полную поверхность инструментов
   процесса — ровно то, что регистрирует композиция, как у Web-агента (за вычетом
-  reserved `run_code`-транспорта): файлы, shell, skill, subagent/workflow,
+  reserved `run_code`-транспорта): файлы (включая `apply_patch`), shell, skill, subagent,
   загрузка произвольного URL (`web_fetch`), jobs и управление агентами.
   Отдельного per-agent allow-фильтра и read-guard у канала нет, поэтому задача
   одного проекта может прочитать другой проект или `$DSH_HOME` — это осознанно

@@ -62,8 +62,9 @@ curl -fsSL https://raw.githubusercontent.com/mdikarev/dsh-balbes-server/main/scr
 
 ## Что делает установщик (по шагам)
 
-1. **Окружение.** Если `node --version` ниже 22 — подключает репозиторий
-   NodeSource и ставит Node 22 LTS через `apt`; если нет pnpm — ставит его
+1. **Окружение.** Если `node --version` не удовлетворяет требованиям dsh
+   (`^24.22.3 || >=26.13.1`) — подключает репозиторий NodeSource 24.x и ставит
+   Node 24 LTS через `apt`; если нет pnpm — ставит его
    глобально через npm; если нет git — ставит `git` через `apt`.
 2. **Репозиторий.** Клонирует https://github.com/mdikarev/dsh-balbes-server в
    `$HOME/dsh-balbes-server` (или в каталог из `$DSH_BALBES_REPO_DIR`, если он
@@ -149,15 +150,16 @@ sudo npm i -g "@deepseek-ai/dsh@$(cat "$HOME/dsh-balbes-server/scripts/engine-ve
 
 ## Устранение неполадок
 
-### Нет Node 22 и выше
+### Нет Node 24.22.3+ (или 26.13.1+)
 
-Установщик ставит Node 22 LTS сам, но если этот шаг не сработал — установите
+Движок dsh 0.4.0 требует Node.js `^24.22.3 || >=26.13.1` (Node 25 не подходит).
+Установщик ставит Node 24 LTS сам, но если этот шаг не сработал — установите
 вручную через NodeSource:
 
 ```bash
-curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
+curl -fsSL https://deb.nodesource.com/setup_24.x | sudo -E bash -
 sudo apt-get install -y nodejs
-node --version   # должно показать v22.x
+node --version   # должно показать v24.22.3 или новее в линии 24.x
 ```
 
 ### Обновление версии dsh
